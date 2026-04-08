@@ -1,0 +1,16 @@
+# requirements.txt
+# Dependencies for TaskMate AI — OpenEnv Smart Task Manager
+
+# Core AI / LLM interaction
+openai>=1.30.0
+
+# Data validation (used for Observation, Action, Reward models)
+pydantic>=2.0.0
+
+# Web API (optional — for serving the environment as an HTTP endpoint)
+fastapi>=0.111.0
+uvicorn[standard]>=0.30.0
+
+# Utilities
+python-dotenv>=1.0.0   # Load .env files for local development
+pyyaml>=6.0.0          # Parse openenv.yaml

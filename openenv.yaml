@@ -1,0 +1,94 @@
+name: taskmate-ai
+description: >
+  TaskMate AI is an OpenEnv-compliant smart task management environment
+  for training and evaluating AI agents on real-world productivity tasks.
+  The environment includes three task types of increasing complexity:
+  to-do prioritization (easy), email classification (medium), and
+  daily schedule planning (hard).
+
+version: "1.0.0"
+author: "TaskMate AI Team"
+
+tags:
+  - openenv
+  - task-management
+  - productivity
+  - nlp
+  - classification
+  - planning
+
+tasks:
+  - id: todo_sort
+    name: "To-Do Prioritization"
+    difficulty: easy
+    description: >
+      The agent receives a list of to-do items, each labeled with a priority
+      (high, medium, low). The agent must return the items sorted from
+      highest to lowest priority.
+    observation:
+      task_type: "todo_sort"
+      input_data:
+        items:
+          - title: string   # Name of the task
+            priority: string  # "high", "medium", or "low"
+    action:
+      task_type: "todo_sort"
+      output: list[string]   # Sorted list of task titles
+    reward:
+      perfect: 1.0    # All items in correct order
+      partial: 0.5    # At least 50% of items in correct position
+      wrong: 0.0      # Less than 50% correct or invalid output
+
+  - id: email_classify
+    name: "Email Classification"
+    difficulty: medium
+    description: >
+      The agent receives an email subject and body, and must classify it
+      as one of three categories: 'important', 'spam', or 'normal'.
+    observation:
+      task_type: "email_classify"
+      input_data:
+        subject: string   # Email subject line
+        body: string      # Email body text
+    action:
+      task_type: "email_classify"
+      output: string   # One of: "important", "spam", "normal"
+    reward:
+      correct: 1.0    # Label matches ground truth
+      wrong: 0.0      # Wrong or invalid label
+
+  - id: schedule_plan
+    name: "Daily Schedule Planning"
+    difficulty: hard
+    description: >
+      The agent receives a list of tasks with durations and preferred start
+      times. It must produce a valid daily schedule with no time conflicts,
+      correct durations, and all tasks included.
+    observation:
+      task_type: "schedule_plan"
+      input_data:
+        tasks:
+          - name: string              # Task name
+            duration_minutes: int     # How long the task takes
+            preferred_start: string   # "HH:MM" preferred start time
+    action:
+      task_type: "schedule_plan"
+      output: list[object]   # List of {name, start: "HH:MM", end: "HH:MM"}
+    reward:
+      perfect: 1.0   # No conflicts, correct durations, all tasks present
+      partial: 0.5   # Minor issues (1 conflict or 1 duration mismatch)
+      wrong: 0.0     # Multiple issues or invalid format
+
+environment:
+  interface:
+    reset: "Returns the first Observation of the episode"
+    step: "Takes an Action, returns (Observation, Reward, done, info)"
+    state: "Returns full internal environment state as a dict"
+  episode_length: 6   # 2 easy + 3 medium + 1 hard
+  scoring: average_reward_across_all_steps
+
+baseline:
+  model: gpt-4o-mini
+  average_score: 0.75
+  script: scripts/run_inference.py
+  api_key_env: HF_TOKEN
